@@ -1,0 +1,27 @@
+name: Release policy
+
+on:
+  release:
+    types: [published, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate public release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          assets="$(gh api "repos/$REPOSITORY/releases/tags/$TAG" --jq '.assets[].name')"
+          test "$(printf '%s\n' "$assets" | grep -xc 'MOST.exe')" -eq 1
+          if printf '%s\n' "$assets" | grep -Eqi '(owner|\.pdb$|settings\.json|users\.json|token|secret)'; then
+            echo "Forbidden private/debug asset detected" >&2
+            exit 1
+          fi
+

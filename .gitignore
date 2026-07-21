@@ -1,0 +1,11 @@
+*.pdb
+*.log
+*.tmp
+*.part
+*.user
+owner-admin.json
+users.json
+settings.json
+state.json
+MOST Owner.exe
+
